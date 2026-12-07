@@ -21,10 +21,10 @@ window.KR = (function(){
   const soLuong = [1,2,4];
   const doPhanGiai = ["1K","2K","4K"];
   const models = [
-    {id:"pro",label:"Nano Banana Pro (chất lượng cao nhất)",chain:["gemini-3-pro-image","gemini-3-pro-image-preview","gemini-3.1-flash-image"]},
+    {id:"pro",label:"Nano Banana Pro",chain:["gemini-3-pro-image","gemini-3-pro-image-preview","gemini-3.1-flash-image"]},
     {id:"nano21",label:"Nano Banana 2.1",chain:["gemini-nano-banana-2.1","gemini-3.1-flash-image-preview","gemini-3.1-flash-image"]},
-    {id:"nano2",label:"Nano Banana 2 (nhanh)",chain:["gemini-3.1-flash-image-preview","gemini-3.1-flash-image"]},
-    {id:"lite",label:"Nano Lite (nhẹ nhất)",chain:["gemini-3.1-flash-lite-image","gemini-3.1-flash-image"]}
+    {id:"nano2",label:"Nano Banana 2",chain:["gemini-3.1-flash-image-preview","gemini-3.1-flash-image"]},
+    {id:"lite",label:"Nano Banana Lite",chain:["gemini-3.1-flash-lite-image","gemini-3.1-flash-image"]}
   ];
   const textModels=["gemini-flash-lite-latest","gemini-3.5-flash-lite","gemini-flash-latest","gemini-3.5-flash"];
 

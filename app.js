@@ -5,12 +5,63 @@ const D = window.KR;
 const $ = (s,el=document)=>el.querySelector(s);
 const el=(t,a={},...c)=>{const n=document.createElement(t);for(const k in a){if(k==="class")n.className=a[k];else if(k==="html")n.innerHTML=a[k];else if(k.startsWith("on"))n.addEventListener(k.slice(2),a[k]);else n.setAttribute(k,a[k]);}c.flat().forEach(x=>n.append(x&&x.nodeType?x:document.createTextNode(x??"")));return n;};
 
+
+/* ---------- biểu tượng (nét mảnh, tự vẽ) ---------- */
+const IC={
+ render:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+ improve:'<path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+ redesign:'<path d="M20 11a8 8 0 0 0-14.6-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L21 15"/><path d="M21 20v-5h-5"/>',
+ detect:'<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5l-4.8-4.8"/><path d="M8.5 11h5M11 8.5v5"/>',
+ upscale:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+ sync:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+ edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/>',
+ diagram:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/>',
+ apps:'<circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="6.5" r="3"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/>',
+ key:'<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>',
+ moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/>',
+ sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',
+ upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+ download:'<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 19h16"/>',
+ zoom:'<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5l-4.8-4.8M8.5 11h5"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ ext:'<path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M10 21v-6h4v6"/>',
+ int:'<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 18h18M5 18v2M19 18v2"/><path d="M7 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/>',
+ fnb:'<path d="M5 3v8a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 2-2.5 5-2.5 8h3.5v10"/>',
+ vr:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+ plan:'<path d="M3 3h18v18H3z"/><path d="M3 12h8v9M11 3v5M15 12h6M15 12v4"/>',
+ plan3d:'<path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ master:'<path d="M3 20l5-10 4 6 3-4 6 8z"/><circle cx="17" cy="6" r="2"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ grid:'<path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/>',
+ person:'<circle cx="12" cy="7" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/>',
+ photo:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ note:'<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h6"/>',
+ swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+ bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+ mix:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ board:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-4 4 3 4-5 5 4"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
+};
+function icon(name){const sp=document.createElement("span");sp.className="ms";sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(IC[name]||IC.image)+'</svg>';return sp;}
+function chips(label,options,{multi=false,onPick,value=null}={}){
+  const box=el("div",{class:"chips"});const picked=new Set(value!=null?[value]:[]);
+  options.forEach(o=>{const v=typeof o==="object"?o.value:o;const t=typeof o==="object"?o.label:o;
+    const b=el("button",{class:"chip"+(picked.has(v)?" on":""),onclick:()=>{
+      if(multi){picked.has(v)?picked.delete(v):picked.add(v);b.classList.toggle("on");}
+      else{picked.clear();picked.add(v);box.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");}
+      onPick&&onPick(multi?[...picked]:v);}},t);box.append(b);});
+  return el("div",{},label?el("label",{class:"fld"},label):"",box);
+}
+
 /* ---------- storage ---------- */
 const LS={key:"koh_ray_api_key",theme:"koh_ray_theme",lang:"koh_ray_lang",hist:"koh_ray_history"};
 const store={
   get key(){return (localStorage.getItem(LS.key)||"").trim();},
   set key(v){v?localStorage.setItem(LS.key,v.trim()):localStorage.removeItem(LS.key);},
-  get theme(){return localStorage.getItem(LS.theme)||"orange";},
+  get theme(){return localStorage.getItem(LS.theme)||"light";},
   set theme(v){localStorage.setItem(LS.theme,v);},
   get lang(){return localStorage.getItem(LS.lang)||"vi";},
   set lang(v){localStorage.setItem(LS.lang,v);},
@@ -23,7 +74,7 @@ const S={entered:false,mode:"render",sub:"exterior",busy:false};
 
 /* ---------- toast ---------- */
 let toastT;
-function toast(msg,err){clearTimeout(toastT);let t=$(".toast");if(t)t.remove();t=el("div",{class:"toast"+(err?" err":"")},msg);document.body.append(t);toastT=setTimeout(()=>t.remove(),4200);}
+function toast(msg,err){let t=$("#toast");if(!t){t=el("div",{id:"toast"});document.body.append(t);}t.textContent=msg;t.className="on"+(err?" bad":"");clearTimeout(toastT);toastT=setTimeout(()=>t.className="",4200);}
 
 /* ---------- Gemini engine (direct, user's own API key) ---------- */
 const GEN_URL=(m,k)=>`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(k)}`;
@@ -107,7 +158,7 @@ function seg(label,options,value,onPick){
 function uploader(label,{multiple=false,onChange}){
   const state={files:[]};
   const thumbs=el("div",{class:"thumbs"});
-  const drop=el("div",{class:"drop"},el("div",{class:"big"},"🖼"),el("div",{},"Kéo thả hoặc nhấp để tải ảnh"),el("div",{class:"muted"},"PNG, JPG, WEBP"));
+  const drop=el("div",{class:"drop"},el("div",{class:"big"},icon("upload")),el("div",{},"Kéo thả hoặc nhấp để tải ảnh"),el("div",{class:"muted"},"PNG, JPG, WEBP"));
   const input=el("input",{type:"file",accept:"image/*",style:"display:none",multiple:multiple?"true":null});
   async function add(fileList){const arr=[...fileList];for(const f of arr){if(!f.type.startsWith("image/"))continue;const p=await fileToPart(f);if(!multiple)state.files=[];state.files.push(p);}render();onChange&&onChange(state.files);}
   function render(){thumbs.innerHTML="";state.files.forEach((p,i)=>{const t=el("div",{class:"thumb"},el("img",{src:p._url}),el("button",{onclick:()=>{state.files.splice(i,1);render();onChange&&onChange(state.files);}},"×"));thumbs.append(t);});}
@@ -122,15 +173,15 @@ function uploader(label,{multiple=false,onChange}){
 
 /* ---------- result stage ---------- */
 function stageEl(){let s=$("#stage");return s;}
-function showLoading(msg){const s=stageEl();s.innerHTML="";s.append(el("div",{class:"loading"},el("div",{class:"spin"}),el("div",{},msg||"Đang tạo ảnh… có thể mất 20–60 giây.")));}
-function showResults(urls){
+function showLoading(msg){const s=stageEl();if(window.innerWidth<=860&&!s.querySelector(".loading"))s.scrollIntoView({behavior:"smooth",block:"start"});s.innerHTML="";s.append(el("div",{class:"loading"},el("div",{class:"spin"}),el("div",{},msg||"Đang tạo ảnh… có thể mất 20–60 giây.")));}
+function showResults(urls,caps){
   const s=stageEl();s.innerHTML="";
   const grid=el("div",{class:"results"});
-  urls.forEach((u,i)=>{grid.append(el("div",{class:"rcard"},el("img",{src:u,onclick:()=>lightbox(u)}),el("div",{class:"bar"},el("button",{class:"btn sm ghost",onclick:()=>lightbox(u)},"Phóng to"),el("button",{class:"btn sm",onclick:()=>download(u)},"Tải"))));});
+  urls.forEach((u,i)=>{grid.append(el("div",{class:"rcard"},el("img",{src:u,onclick:()=>lightbox(u)}),caps&&caps[i]?el("div",{class:"cap"},caps[i]):"",el("div",{class:"acts"},el("button",{class:"btn sm",onclick:()=>lightbox(u)},icon("zoom"),"Phóng to"),el("button",{class:"btn sm primary",onclick:()=>download(u)},icon("download"),"Tải về"))));});
   s.append(grid);
   store.pushHist(urls);renderHistory();
 }
-function showEmpty(msg){const s=stageEl();s.innerHTML="";s.append(el("div",{class:"empty"},msg||"Kết quả sẽ hiển thị ở đây."));}
+function showEmpty(msg){const s=stageEl();if(!s)return;s.innerHTML="";s.append(el("div",{class:"empty"},icon("image"),el("div",{},msg||"Kết quả render sẽ hiển thị ở đây.")));}
 function showError(e){const s=stageEl();s.innerHTML="";const msg=friendlyError(e);s.append(el("div",{class:"empty err"},msg));toast(msg,true);}
 function friendlyError(e){const m=((e&&e.message)||String(e)).toLowerCase();
   if(m==="no_key"||m.includes("no_key"))return "Chưa có khóa API. Bấm nút Khóa API ở góc trên để dán khóa Gemini của mr Hiệp.";
@@ -143,7 +194,7 @@ function friendlyError(e){const m=((e&&e.message)||String(e)).toLowerCase();
 let lbEl;
 function lightbox(u){if(lbEl)lbEl.remove();lbEl=el("div",{class:"lightbox",onclick:()=>lbEl.remove()},el("img",{src:u}));document.body.append(lbEl);}
 
-function renderHistory(){const h=$("#hist");if(!h)return;const items=store.hist;h.innerHTML="";if(!items.length){h.append(el("span",{class:"muted"},"Chưa có lịch sử (lưu trên máy này)."));return;}items.forEach(it=>h.append(el("img",{src:it.u,onclick:()=>lightbox(it.u)})));}
+function renderHistory(){const h=$("#hist");if(!h)return;const items=store.hist;h.innerHTML="";if(!items.length){h.append(el("span",{class:"muted"},"Chưa có ảnh nào — ảnh đã tạo sẽ lưu ở đây (trên máy này)."));return;}items.forEach(it=>h.append(el("img",{src:it.u,onclick:()=>lightbox(it.u)})));}
 
 /* ---------- prompt builders (own wording, mirrors source behaviour) ---------- */
 function buildExteriorPrompt(o){
@@ -170,7 +221,10 @@ function buildInteriorPrompt(o){
 function renderPanel(cfg){
   // cfg: {uploadLabel, multiple, buildOptions(container)->getPrompt, modeKey}
   const opts={modelId:"pro",count:1,aspect:"Tự động",resolution:"2K"};
-  const up=uploader(cfg.uploadLabel||"Tải lên ảnh",{multiple:cfg.multiple,onChange:()=>updatePrompt()});
+  let batch=false;
+  const up=uploader(cfg.uploadLabel||"Tải lên ảnh",{multiple:true,onChange:()=>updatePrompt()});
+  const modeSeg=cfg.allowBatch===false?null:seg("",[{value:"one",label:"1 ảnh"},{value:"many",label:"Nhiều ảnh"}],"one",v=>{batch=v==="many";hintBatch.classList.toggle("hidden",!batch);});
+  const hintBatch=el("div",{class:"note hidden"},"Nhiều ảnh: mỗi ảnh tải lên được render riêng với cùng một bộ tùy chọn (render hàng loạt).");
   let ref=null;if(cfg.allowRef!==false){ref=uploader("Ảnh tham khảo (Style/Structure) — tùy chọn",{multiple:false,onChange:()=>{}});}
   const optBox=el("div",{});
   const getUserPrompt=cfg.buildOptions?cfg.buildOptions(optBox,updatePrompt):()=>"";
@@ -185,7 +239,7 @@ function renderPanel(cfg){
   const aspectSel=selectFld("Tỷ lệ khung hình",D.tyLe,{value:"Tự động",onchange:v=>opts.aspect=v});
   const resSel=selectFld("Độ phân giải",D.doPhanGiai,{value:"2K",onchange:v=>opts.resolution=v});
 
-  const genBtn=el("button",{class:"btn",style:"width:100%;margin-top:14px;padding:.7rem",onclick:run},cfg.genLabel||"Tạo Ảnh Thực Tế");
+  const genBtn=el("button",{class:"btn primary wide",onclick:run},cfg.genLabel||"Tạo Ảnh Thực Tế");
   async function run(){
     if(S.busy)return;if(!store.key){openKeyModal();return;}
     const files=up._state.files;
@@ -193,23 +247,26 @@ function renderPanel(cfg){
     const prompt=composed();if(!prompt){toast("Prompt đang trống.",true);return;}
     S.busy=true;genBtn.disabled=true;showLoading();
     try{
-      const baseParts=[];files.forEach(f=>baseParts.push({inlineData:f.inlineData}));
-      if(ref&&ref._state.files[0])baseParts.push({inlineData:ref._state.files[0].inlineData});
-      baseParts.push({text:prompt});
-      const got=[];showLoading(`Đang tạo ảnh (0/${opts.count})…`);
-      for(let i=0;i<opts.count;i++){showLoading(`Đang tạo ảnh (${i}/${opts.count})…`);const imgs=await generateImages({parts:baseParts,modelId:opts.modelId,aspect:opts.aspect,resolution:opts.resolution});if(imgs[0])got.push(imgs[0]);}
+      const groups=(batch&&files.length>1)?files.map(f=>[f]):[files];
+      const refPart=(ref&&ref._state.files[0])?{inlineData:ref._state.files[0].inlineData}:null;
+      const got=[],caps=[];const total=groups.length*opts.count;let done=0;
+      for(let g=0;g<groups.length;g++){
+        const parts=[];groups[g].forEach(f=>parts.push({inlineData:f.inlineData}));if(refPart)parts.push(refPart);parts.push({text:prompt});
+        for(let i=0;i<opts.count;i++){showLoading(`Đang tạo ảnh ${done+1}/${total}… (mỗi ảnh khoảng 20–60 giây)`);
+          const imgs=await generateImages({parts,modelId:opts.modelId,aspect:opts.aspect,resolution:opts.resolution});if(imgs[0]){got.push(imgs[0]);caps.push(groups.length>1?`Ảnh gốc ${g+1} · bản ${i+1}`:`Bản ${i+1}`);}done++;}
+      }
       if(!got.length)throw new Error("Không tạo được ảnh nào.");
-      showResults(got);
+      showResults(got,caps);
     }catch(e){showError(e);}finally{S.busy=false;genBtn.disabled=false;}
   }
 
-  const detect=cfg.allowDetect?el("button",{class:"btn ghost sm",style:"margin-top:8px",onclick:async()=>{
+  const detect=cfg.allowDetect?el("button",{class:"btn sm",style:"margin-top:10px",onclick:async()=>{
     if(!store.key){openKeyModal();return;}const f=up._state.files[0];if(!f){toast("Tải ảnh trước khi dò mô tả.",true);return;}
     toast("Đang dò mô tả từ ảnh…");try{const t=await generateText("Bạn là chuyên gia viết prompt render kiến trúc. Viết MỘT đoạn tiếng Việt 60–120 từ mô tả công trình trong ảnh (loại công trình, hình khối, vật liệu, chi tiết). KHÔNG mô tả ánh sáng, KHÔNG mô tả màu sắc. Chỉ trả về đoạn văn.",[{inlineData:f.inlineData}]);extra.value=t;updatePrompt();toast("Đã dò xong, prompt đã được bổ sung.");}catch(e){toast(friendlyError(e),true);}
   }},"Dò mô tả từ ảnh"):null;
 
   const col=el("div",{});
-  col.append(el("div",{class:"card"},el("h2",{},"1. "+(cfg.step1||"Tải Lên Ảnh")),up,detect||""));
+  col.append(el("div",{class:"card"},el("h2",{},"1. "+(cfg.step1||"Tải Lên Ảnh")),modeSeg||"",hintBatch,up,detect||""));
   col.append(el("div",{class:"card"},el("h2",{},"2. Mô Tả & Tùy Chọn"),ref||"",optBox,el("label",{class:"fld"},"Prompt cuối cùng"),finalBox,el("label",{class:"fld"},"Mô tả thêm"),extra,el("div",{class:"row",style:"margin-top:12px"},modelSel,countSeg),el("div",{class:"row",style:"margin-top:10px"},aspectSel,resSel),genBtn));
   return col;
 }
@@ -259,7 +316,7 @@ function anglePanel(angles){
   const up=uploader("Ảnh nguồn",{multiple:false,onChange:()=>{}});
   const sel=selectFld("Góc chụp có sẵn",angles,{placeholder:"Chọn góc chụp..."});
   const custom=el("input",{type:"text",placeholder:"Hoặc nhập góc chụp của riêng bạn…"});
-  const btn=el("button",{class:"btn",style:"width:100%;margin-top:12px",onclick:async()=>{
+  const btn=el("button",{class:"btn primary wide",onclick:async()=>{
     if(!store.key){openKeyModal();return;}const f=up._state.files[0];if(!f){toast("Tải ảnh nguồn trước.",true);return;}
     const ang=custom.value.trim()||sel._select.value;if(!ang){toast("Chọn hoặc nhập góc chụp.",true);return;}
     showLoading("Đang tạo góc chụp mới…");try{const imgs=await generateImages({parts:[{inlineData:f.inlineData},{text:`Giữ nguyên công trình, vật liệu, bối cảnh và ánh sáng của ảnh. Chỉ đổi góc máy: ${ang}. Ảnh chân thực.`}],modelId:"pro",resolution:"2K"});showResults(imgs);}catch(e){showError(e);}
@@ -276,16 +333,17 @@ function toolImagePrompt(cfg){
   const up2=cfg.second?uploader(cfg.secondLabel||"Ảnh thứ hai",{multiple:false,onChange:()=>{}}):null;
   const txt=el("textarea",{placeholder:cfg.placeholder||"Mô tả thay đổi…"});
   const presetBox=el("div",{});
-  if(cfg.presets){presetBox.append(seg("Preset",cfg.presets.map(p=>({value:p.f,label:p.k})),null,v=>{txt.value=v;}));}
+  if(cfg.presets){presetBox.append(chips(cfg.multiPreset?"Chọn nhiều nguồn sáng để trộn (Lightmix)":"Chọn nhanh ánh sáng",cfg.presets.map(p=>({value:p.f,label:p.k})),{multi:!!cfg.multiPreset,onPick:v=>{txt.value=Array.isArray(v)?(v.length?"Trộn các nguồn sáng sau thành một bầu không khí thống nhất, cân bằng: "+v.join("; ")+".":""):v;}}));}
+  if(cfg.presetsList){presetBox.append(chips("Gợi ý nhanh",cfg.presetsList.filter(x=>!/Khác/.test(x)),{onPick:v=>{txt.value=v;}}));}
   const model=cfg.resolution===false?null:selectFld("Model",D.models.map(m=>({value:m.id,label:m.label})),{value:"pro"});
-  const res=cfg.resolution===false?null:selectFld("Độ phân giải",D.doPhanGiai,{value:"2K"});
-  const btn=el("button",{class:"btn",style:"width:100%;margin-top:12px",onclick:async()=>{
+  const res=cfg.resolution===false?null:selectFld("Độ phân giải",D.doPhanGiai,{value:cfg.defaultRes||"2K"});
+  const btn=el("button",{class:"btn primary wide",onclick:async()=>{
     if(!store.key){openKeyModal();return;}
     const f=up._state.files;if(cfg.requireImage!==false&&!f.length){toast("Tải ảnh trước.",true);return;}
     const instruction=(cfg.prefix?cfg.prefix+" ":"")+txt.value.trim();
     if(!instruction.trim()&&cfg.requirePrompt!==false){toast("Nhập mô tả.",true);return;}
-    showLoading();try{const parts=[];f.forEach(x=>parts.push({inlineData:x.inlineData}));if(up2&&up2._state.files[0])parts.push({inlineData:up2._state.files[0].inlineData});parts.push({text:instruction||cfg.defaultPrompt||"Cải thiện ảnh."});
-      const imgs=await generateImages({parts,modelId:model?model._select.value:"pro",resolution:res?res._select.value:"2K"});showResults(imgs);}catch(e){showError(e);}
+    showLoading("Đang tạo ảnh… khoảng 20–60 giây.");try{const parts=[];f.forEach(x=>parts.push({inlineData:x.inlineData}));if(up2&&up2._state.files[0])parts.push({inlineData:up2._state.files[0].inlineData});parts.push({text:instruction||cfg.defaultPrompt||"Cải thiện ảnh."});
+      const imgs=await generateImages({parts,modelId:model?model._select.value:"pro",aspect:cfg.aspect||null,resolution:res?res._select.value:"2K"});showResults(imgs);}catch(e){showError(e);}
   }},cfg.genLabel||"Thực Hiện");
   col.append(el("div",{class:"card"},el("h2",{},cfg.title||"Công cụ"),cfg.desc?el("div",{class:"muted",style:"margin-bottom:10px"},cfg.desc):"",up,up2||"",presetBox,el("label",{class:"fld"},"Mô tả"),txt,model?el("div",{class:"row",style:"margin-top:10px"},model,res):"",btn,cfg.note?el("div",{class:"note"},cfg.note):""));
   return col;
@@ -296,11 +354,11 @@ function detectTool(){
   const col=el("div",{});
   const up=uploader("Tải lên ảnh",{multiple:false,onChange:()=>{}});
   const out=el("textarea",{placeholder:'Kết quả dò prompt sẽ hiện ở đây…',style:"min-height:160px"});
-  const btn=el("button",{class:"btn",style:"width:100%;margin-top:12px",onclick:async()=>{
+  const btn=el("button",{class:"btn primary wide",onclick:async()=>{
     if(!store.key){openKeyModal();return;}const f=up._state.files[0];if(!f){toast("Tải ảnh trước.",true);return;}
     out.value="Đang phân tích…";try{const t=await generateText("Bạn là chuyên gia viết prompt render kiến trúc. Phân tích ảnh và trả về prompt mô tả công trình bằng tiếng Việt (bắt đầu bằng 'Ảnh chụp thực tế...'), gồm loại công trình, hình khối, vật liệu, chi tiết kiến trúc. Chỉ trả về đoạn văn.",[{inlineData:f.inlineData}]);out.value=t;}catch(e){out.value="";toast(friendlyError(e),true);}
   }},"Dò Prompt");
-  col.append(el("div",{class:"card"},el("h2",{},"Dò Prompt"),el("div",{class:"muted",style:"margin-bottom:10px"},"AI phân tích ảnh và trả về prompt mô tả công trình."),up,btn,el("label",{class:"fld"},"Kết quả"),out,el("button",{class:"btn ghost sm",style:"margin-top:8px",onclick:()=>{navigator.clipboard&&navigator.clipboard.writeText(out.value);toast("Đã sao chép.");}},"Sao chép")));
+  col.append(el("div",{class:"card"},el("h2",{},"Dò Prompt"),el("div",{class:"muted",style:"margin-bottom:10px"},"AI phân tích ảnh và trả về prompt mô tả công trình."),up,btn,el("label",{class:"fld"},"Kết quả"),out,el("button",{class:"btn sm",style:"margin-top:10px",onclick:()=>{navigator.clipboard&&navigator.clipboard.writeText(out.value);toast("Đã sao chép.");}},"Sao chép")));
   return col;
 }
 
@@ -311,8 +369,8 @@ function diagramTool(){
   const style=selectFld("Phong cách trình bày",D.diagramStyles,{value:D.diagramStyles[0]});
   const boardBox=el("div",{});
   let board=D.diagramBoards[0].id;
-  boardBox.append(seg("Loại board",D.diagramBoards.map(b=>({value:b.id,label:b.name})),board,v=>board=v));
-  const btn=el("button",{class:"btn",style:"width:100%;margin-top:12px",onclick:async()=>{
+  boardBox.append(chips("Loại board",D.diagramBoards.map(b=>({value:b.id,label:b.name})),{value:board,onPick:v=>{board=v;bdesc.textContent=D.diagramBoards.find(x=>x.id===v).desc;}}));const bdesc=el("div",{class:"note"},D.diagramBoards[0].desc);boardBox.append(bdesc);
+  const btn=el("button",{class:"btn primary wide",onclick:async()=>{
     if(!store.key){openKeyModal();return;}const f=up._state.files[0];if(!f){toast("Tải ảnh công trình trước.",true);return;}
     const b=D.diagramBoards.find(x=>x.id===board);
     showLoading("Đang dựng bảng trình bày…");try{const imgs=await generateImages({parts:[{inlineData:f.inlineData},{text:`Tạo một bảng trình bày kiến trúc (${b.name}): ${b.desc} Phong cách ${style._select.value}. Giữ nguyên thiết kế công trình trong ảnh. Bố cục chuyên nghiệp, có phối cảnh chính, chú thích và layout. No watermark.`}],modelId:"pro",aspect:"3:4",resolution:"2K"});showResults(imgs);}catch(e){showError(e);}
@@ -321,138 +379,133 @@ function diagramTool(){
   return col;
 }
 
+/* ---------- danh mục chế độ ---------- */
+const MODES=[
+ {id:"render",label:"Render",icon:"render",title:"Render phối cảnh",desc:"Biến model 3D, sketch, mặt bằng thành ảnh chân thực."},
+ {id:"improve",label:"Cải thiện",icon:"improve",title:"Cải thiện render",desc:"Nâng ảnh render lên như ảnh chụp thật, giữ nguyên thiết kế."},
+ {id:"redesign",label:"Redesign",icon:"redesign",title:"Thiết kế lại",desc:"Đổi phong cách công trình, giữ khối và vị trí."},
+ {id:"detect",label:"Dò prompt",icon:"detect",title:"Dò prompt từ ảnh",desc:"AI đọc ảnh và viết lại mô tả công trình."},
+ {id:"upscale",label:"Upscale",icon:"upscale",title:"Tăng độ phân giải",desc:"Lên 2K/4K, làm nét vật liệu và chi tiết."},
+ {id:"sync",label:"Đồng bộ",icon:"sync",title:"Đồng bộ bộ ảnh",desc:"Nhiều góc, nhiều khung từ một ảnh gốc, nhất quán."},
+ {id:"edit",label:"Chỉnh sửa",icon:"edit",title:"Chỉnh sửa ảnh",desc:"Sửa đúng phần cần sửa, giữ nguyên phần còn lại."},
+ {id:"light",label:"Ánh sáng",icon:"light",title:"Ánh sáng",desc:"Đổi giờ, thời tiết, đèn; trộn nhiều nguồn sáng."},
+ {id:"diagram",label:"Diagram",icon:"diagram",title:"Bảng trình bày kiến trúc",desc:"Dàn trang board A1, moodboard, layout dự thi."},
+ {id:"utilities",label:"Tiện ích",icon:"apps",title:"Tiện ích khác",desc:"Logo, mockup F&B, ghép công trình, đổ màu mặt bằng…"}
+];
+const RENDER_SUBS=[["exterior","Ngoại thất","ext"],["interior","Nội thất","int"],["fnb","F&B","fnb"],["vr360","VR 360","vr"],["floorplan","Floorplan → 3D","plan"],["floorplan3d","3D Floorplan","plan3d"],["masterplan","Masterplan","master"]];
+const SYNC_ICONS=["layers","fnb","photo","camera","person","grid","grid"];
+const EDIT_ICONS=["edit","swap","plus","layers","note","bulb"];
+
+function subTabs(list,current,onPick){
+  const t=$("#subtabs");t.innerHTML="";t.classList.toggle("hidden",!list.length);
+  list.forEach(([id,label,ic])=>t.append(el("button",{class:(id===current?"on":""),onclick:()=>onPick(id)},icon(ic),el("span",{},label))));
+}
+
 /* ---------- MODE ROUTER ---------- */
 function renderStudioBody(){
-  const body=$("#body");body.innerHTML="";
-  const sub=$("#subnav");sub.innerHTML="";sub.classList.add("hidden");
-  function makeGrid(left,rightExtra){
-    const stage=el("div",{class:"stage",id:"stage"});showEmptyInto(stage);
-    const right=el("div",{},stage,el("div",{class:"card",style:"margin-top:16px"},el("h2",{},"Lịch Sử (trên máy này)"),el("div",{class:"hist",id:"hist"})));
-    body.append(el("div",{class:"grid"},el("div",{},left,rightExtra||""),right));
-    renderHistory();
-  }
-  function showEmptyInto(s){s.append(el("div",{class:"empty"},"Kết quả render sẽ hiển thị ở đây."));}
+  const body=$("#body");body.innerHTML="";body.scrollTop=0;
+  const m=MODES.find(x=>x.id===S.mode);
+  $("#ptitle").textContent=m.title;$("#pdesc").textContent=m.desc;
+  document.querySelectorAll(".tools button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
+  subTabs([],null,null);
+  const add=(...n)=>n.forEach(x=>x&&body.append(x));
 
   if(S.mode==="render"){
-    sub.classList.remove("hidden");
-    const subs=[["exterior","Render Ngoại Thất"],["interior","Render Nội Thất"],["fnb","Render F&B"],["vr360","Render VR 360"],["floorplan","Floorplan to 3D"],["masterplan","Masterplan to 3D"]];
-    subs.forEach(([id,label])=>sub.append(el("button",{class:(S.sub===id?"on":""),onclick:()=>{S.sub=id;renderStudioBody();}},label)));
-    let left,angle;
-    if(S.sub==="exterior"){left=renderPanel({step1:"Tải Lên Ảnh Ngoại Thất",uploadLabel:"Ảnh phối cảnh/model 3D ngoại thất",allowDetect:true,buildOptions:extOptions});angle=anglePanel(D.gocChupExt);}
-    else if(S.sub==="interior"){left=renderPanel({step1:"Tải Lên Ảnh Nội Thất",uploadLabel:"Ảnh phối cảnh/model 3D nội thất",allowDetect:true,buildOptions:intOptions});angle=anglePanel(D.gocChupInt);}
-    else if(S.sub==="fnb"){left=renderPanel({step1:"Tải Lên Ảnh Quán F&B",uploadLabel:"Ảnh mặt tiền/phối cảnh quán",allowDetect:true,buildOptions:fnbOptions});angle=anglePanel(D.gocChupExt);}
-    else if(S.sub==="masterplan"){left=renderPanel({step1:"Tải Lên Masterplan",uploadLabel:"Ảnh mặt bằng tổng thể / phối cảnh quy hoạch",buildOptions:masterplanOptions});}
-    else if(S.sub==="vr360"){left=toolImagePrompt({title:"Render VR 360",desc:"Tạo ảnh panorama 360° tương tác (ảnh phẳng dạng equirectangular).",uploadLabel:"Ảnh render/chụp (tùy chọn)",requireImage:false,prefix:"Tạo ảnh panorama 360 độ (equirectangular, tỷ lệ 2:1) của không gian kiến trúc:",placeholder:"Mô tả không gian 360…",genLabel:"Render VR 360"});}
-    else if(S.sub==="floorplan"){left=toolImagePrompt({title:"Floorplan to 3D",desc:"Chuyển bản vẽ mặt bằng 2D thành phối cảnh 3D.",uploadLabel:"Ảnh mặt bằng (floorplan)",prefix:"Chuyển bản vẽ mặt bằng 2D này thành phối cảnh 3D chân thực, giữ đúng bố cục phòng và kích thước.",placeholder:"Phong cách, vật liệu, nội thất mong muốn…",genLabel:"Chuyển sang 3D"});}
-    makeGrid(left,angle);
+    subTabs(RENDER_SUBS,S.sub,id=>{S.sub=id;renderStudioBody();});
+    if(S.sub==="exterior")add(renderPanel({step1:"Ảnh ngoại thất",uploadLabel:"Ảnh model 3D / sketch / ảnh hiện trạng",allowDetect:true,buildOptions:extOptions}),anglePanel(D.gocChupExt));
+    else if(S.sub==="interior")add(renderPanel({step1:"Ảnh nội thất",uploadLabel:"Ảnh model 3D / sketch nội thất",allowDetect:true,buildOptions:intOptions}),anglePanel(D.gocChupInt));
+    else if(S.sub==="fnb")add(renderPanel({step1:"Ảnh quán F&B",uploadLabel:"Ảnh mặt tiền / phối cảnh quán",allowDetect:true,buildOptions:fnbOptions}),anglePanel(D.gocChupExt));
+    else if(S.sub==="masterplan")add(renderPanel({step1:"Ảnh masterplan",uploadLabel:"Mặt bằng tổng thể / phối cảnh quy hoạch",buildOptions:masterplanOptions}));
+    else if(S.sub==="vr360")add(toolImagePrompt({title:"Render VR 360",desc:"Tạo ảnh toàn cảnh 360° (tỷ lệ 2:1, dạng equirectangular) để xem trong kính VR hoặc trình xem 360.",uploadLabel:"Ảnh render/chụp làm gốc (tùy chọn)",requireImage:false,aspect:"21:9",prefix:"Tạo ảnh toàn cảnh 360 độ dạng equirectangular, tỷ lệ 2:1, hai mép trái phải nối liền mạch, chân thực, của không gian sau:",placeholder:"Ví dụ: phòng khách căn hộ cao cấp, sàn gỗ, cửa kính nhìn ra sông…",genLabel:"Render VR 360"}));
+    else if(S.sub==="floorplan")add(toolImagePrompt({title:"Floorplan → phối cảnh 3D",desc:"Chuyển bản vẽ mặt bằng 2D thành ảnh phối cảnh nội thất 3D, đúng bố cục phòng.",uploadLabel:"Ảnh mặt bằng (floorplan)",prefix:"Chuyển bản vẽ mặt bằng 2D này thành ảnh phối cảnh nội thất 3D chân thực ở góc nhìn ngang tầm mắt, giữ đúng bố cục, vị trí phòng, cửa và tỷ lệ.",requirePrompt:false,defaultPrompt:"",placeholder:"Phong cách, vật liệu, nội thất mong muốn (tùy chọn)…",genLabel:"Chuyển sang 3D"}));
+    else if(S.sub==="floorplan3d")add(toolImagePrompt({title:"Mặt bằng 3D (3D Floorplan)",desc:"Dựng mặt bằng 2D thành mặt bằng 3D nhìn từ trên cao, cắt mái, thấy rõ nội thất từng phòng.",uploadLabel:"Ảnh mặt bằng (floorplan)",prefix:"Dựng bản vẽ mặt bằng 2D này thành mặt bằng 3D (3D floorplan cutaway) nhìn từ trên cao góc 3/4, bỏ mái, tường cao 2/3, đầy đủ nội thất và vật liệu sàn từng phòng, giữ đúng bố cục và tỷ lệ.",requirePrompt:false,defaultPrompt:"",placeholder:"Phong cách nội thất, tông màu (tùy chọn)…",genLabel:"Dựng 3D Floorplan"}));
   }
-  else if(S.mode==="improve"){makeGrid(toolImagePrompt({title:"Cải Thiện Render",desc:"Nâng cấp một ảnh render cho chân thực, sắc nét hơn, giữ nguyên thiết kế.",uploadLabel:"Ảnh render cần cải thiện",prefix:"Cải thiện ảnh render này thành ảnh chụp thực tế chất lượng cao, giữ nguyên 100% thiết kế, bố cục, vật liệu và góc máy; chỉ nâng chất lượng, độ chân thực và chi tiết.",requirePrompt:false,defaultPrompt:"Cải thiện độ chân thực.",placeholder:"Yêu cầu thêm (tùy chọn)…",genLabel:"Cải Thiện"}));}
-  else if(S.mode==="redesign"){makeGrid(toolImagePrompt({title:"Redesign",desc:"Thiết kế lại công trình theo phong cách mới, giữ khối tổng thể.",uploadLabel:"Ảnh công trình hiện trạng",prefix:"Thiết kế lại (redesign) công trình trong ảnh, giữ vị trí và khối tổng thể nhưng đổi phong cách theo mô tả:",placeholder:"Phong cách/vật liệu mới mong muốn…",genLabel:"Redesign"}));}
-  else if(S.mode==="detect"){makeGrid(detectTool());}
-  else if(S.mode==="upscale"){makeGrid(toolImagePrompt({title:"Upscale",desc:"Tăng độ phân giải và chi tiết của ảnh.",uploadLabel:"Ảnh cần upscale",prefix:"Tăng độ phân giải và chi tiết của ảnh này lên mức cao nhất, giữ nguyên hoàn toàn nội dung, bố cục và màu sắc; làm nét kết cấu và vật liệu.",requirePrompt:false,defaultPrompt:"Upscale.",placeholder:"(không bắt buộc)",genLabel:"Upscale"}));}
+  else if(S.mode==="improve")add(toolImagePrompt({title:"Cải thiện render",desc:"Nâng một ảnh render thành ảnh chụp thực tế chất lượng cao.",uploadLabel:"Ảnh render cần cải thiện",prefix:"Cải thiện ảnh render này thành ảnh chụp thực tế chất lượng cao, giữ nguyên 100% thiết kế, bố cục, vật liệu và góc máy; chỉ nâng độ chân thực, ánh sáng tự nhiên và chi tiết.",requirePrompt:false,defaultPrompt:"",placeholder:"Yêu cầu thêm (tùy chọn)…",genLabel:"Cải thiện"}));
+  else if(S.mode==="redesign")add(toolImagePrompt({title:"Redesign",desc:"Giữ vị trí và khối tổng thể, đổi phong cách theo mô tả.",uploadLabel:"Ảnh công trình hiện trạng",prefix:"Thiết kế lại công trình trong ảnh, giữ vị trí, góc máy và khối tổng thể, đổi phong cách kiến trúc theo mô tả:",placeholder:"Ví dụ: phong cách Indochine, mái ngói, lam gỗ, cửa vòm…",genLabel:"Redesign",presetsList:D.phongCach}));
+  else if(S.mode==="detect")add(detectTool());
+  else if(S.mode==="upscale")add(toolImagePrompt({title:"Upscale",desc:"Tăng độ phân giải, làm nét kết cấu và vật liệu.",uploadLabel:"Ảnh cần upscale",prefix:"Tăng độ phân giải và chi tiết của ảnh này lên mức cao nhất, giữ nguyên hoàn toàn nội dung, bố cục và màu sắc; làm nét kết cấu và vật liệu.",requirePrompt:false,defaultPrompt:"",defaultRes:"4K",placeholder:"(không bắt buộc)",genLabel:"Upscale"}));
   else if(S.mode==="sync"){
-    sub.classList.remove("hidden");
-    D.syncModes.forEach((m,i)=>sub.append(el("button",{class:(S.sub2===i||(!S.sub2&&i===0)?"on":""),onclick:()=>{S.sub2=i;renderStudioBody();}},m)));
-    const i=S.sub2||0;const name=D.syncModes[i];
-    makeGrid(toolImagePrompt({title:name,desc:"Tạo bộ ảnh đồng bộ nhiều góc/khung từ một ảnh gốc, giữ nhất quán công trình.",uploadLabel:"Ảnh gốc",prefix:`Dựa trên ảnh gốc, tạo một ảnh theo yêu cầu "${name}", giữ nhất quán công trình, vật liệu và phong cách. Nếu là scene 3x3/4x4 thì gộp thành một lưới ảnh.`,placeholder:"Mô tả bộ ảnh đồng bộ…",genLabel:"Tạo Đồng Bộ"}));
+    const i=S.sub2||0;
+    subTabs(D.syncModes.map((n,k)=>[String(k),n.replace("Đồng Bộ ",""),SYNC_ICONS[k]]),String(i),id=>{S.sub2=+id;renderStudioBody();});
+    const name=D.syncModes[i];const grid=/3x3|4x4/.exec(name);
+    add(toolImagePrompt({title:name,desc:grid?`Gộp ${grid[0]} khung hình trong một ảnh lưới, cùng công trình, khác góc/khoảnh khắc.`:"Tạo ảnh mới đồng bộ với ảnh gốc: cùng công trình, vật liệu, ánh sáng, phong cách.",uploadLabel:"Ảnh gốc",aspect:grid?"1:1":null,prefix:grid?`Dựa trên ảnh gốc, tạo MỘT ảnh lưới ${grid[0]} gồm ${grid[0]==="3x3"?9:16} khung hình đồng bộ của cùng công trình (góc máy, khoảnh khắc khác nhau), viền mảnh giữa các khung, chân thực.`:`Dựa trên ảnh gốc, tạo một ảnh "${name}" mới: giữ nhất quán công trình, vật liệu, ánh sáng và phong cách; thay đổi theo mô tả:`,requirePrompt:false,defaultPrompt:"",placeholder:"Mô tả góc/khung muốn tạo (tùy chọn)…",genLabel:"Tạo đồng bộ"}));
   }
   else if(S.mode==="edit"){
-    sub.classList.remove("hidden");
-    D.editModes.forEach((m,i)=>sub.append(el("button",{class:((S.sub2||0)===i?"on":""),onclick:()=>{S.sub2=i;renderStudioBody();}},m)));
-    const i=S.sub2||0;const name=D.editModes[i];
-    const second=/Thay Thế|Thêm Đối Tượng|Đổi Vật Liệu/.test(name);
-    makeGrid(toolImagePrompt({title:"Chỉnh sửa — "+name,desc:"Chỉnh sửa ảnh theo yêu cầu, giữ phần còn lại không đổi.",uploadLabel:"Ảnh gốc",second:second,secondLabel:"Ảnh tham chiếu (model/vật liệu/đối tượng)",prefix:`Chỉnh sửa ảnh theo yêu cầu "${name}". Chỉ thay đổi đúng phần được mô tả, giữ nguyên phần còn lại, ánh sáng và góc máy.`,placeholder:"Mô tả thay đổi…",genLabel:"Thực Hiện Thay Đổi"}));
+    const i=S.sub2||0;
+    subTabs(D.editModes.map((n,k)=>[String(k),n,EDIT_ICONS[k]]),String(i),id=>{S.sub2=+id;renderStudioBody();});
+    const name=D.editModes[i];const second=/Thay Thế|Thêm Đối Tượng|Đổi Vật Liệu/.test(name);
+    add(toolImagePrompt({title:"Chỉnh sửa — "+name,desc:"Chỉ thay đổi đúng phần được mô tả; ánh sáng, góc máy và phần còn lại giữ nguyên.",uploadLabel:"Ảnh gốc",second:second,secondLabel:"Ảnh tham chiếu (model / vật liệu / đối tượng)",prefix:`Chỉnh sửa ảnh theo yêu cầu "${name}". Chỉ thay đổi đúng phần được mô tả, giữ nguyên phần còn lại, ánh sáng và góc máy.`,placeholder:"Ví dụ: đổi sàn thành đá marble trắng; thêm cây bàng ở góc trái…",genLabel:"Thực hiện thay đổi"}));
   }
   else if(S.mode==="light"){
-    sub.classList.remove("hidden");
-    const tabs=[["ext","Ngoại Thất"],["int","Nội Thất"]];let lt=S.sub3||"ext";
-    tabs.forEach(([id,l])=>sub.append(el("button",{class:(lt===id?"on":""),onclick:()=>{S.sub3=id;renderStudioBody();}},l)));
-    makeGrid(toolImagePrompt({title:"Ánh Sáng — "+(lt==="ext"?"Ngoại Thất":"Nội Thất"),desc:"Đổi/điều chỉnh ánh sáng cho ảnh, giữ nguyên công trình.",uploadLabel:"Ảnh render/chụp",presets:lt==="ext"?D.lightExt:D.lightInt,prefix:"Giữ nguyên hoàn toàn công trình, vật liệu, bố cục và góc máy. Chỉ thay đổi ánh sáng thành:",placeholder:"Mô tả ánh sáng (hoặc chọn preset ở trên)…",genLabel:"Đổi Ánh Sáng"}));
+    const lt=S.sub3||"ext";
+    subTabs([["ext","Ngoại thất","ext"],["int","Nội thất","int"],["mix","Lightmix","mix"]],lt,id=>{S.sub3=id;renderStudioBody();});
+    const presets=lt==="int"?D.lightInt:lt==="mix"?D.lightExt.concat(D.lightInt):D.lightExt;
+    add(toolImagePrompt({title:lt==="mix"?"Lightmix — trộn nguồn sáng":"Ánh sáng "+(lt==="ext"?"ngoại thất":"nội thất"),desc:lt==="mix"?"Chọn nhiều nguồn sáng, AI trộn thành một bầu không khí thống nhất.":"Giữ nguyên công trình, chỉ đổi ánh sáng.",uploadLabel:"Ảnh render / ảnh chụp",presets,multiPreset:lt==="mix",prefix:"Giữ nguyên hoàn toàn công trình, vật liệu, bố cục và góc máy. Chỉ thay đổi ánh sáng thành:",placeholder:"Chọn ánh sáng ở trên hoặc tự mô tả…",genLabel:"Đổi ánh sáng"}));
   }
-  else if(S.mode==="diagram"){makeGrid(diagramTool());}
+  else if(S.mode==="diagram")add(diagramTool());
   else if(S.mode==="utilities"){
-    const grid2=el("div",{});
-    const list=el("div",{class:"card"},el("h2",{},"Tiện Ích Khác"));
-    D.utilities.forEach(u=>{list.append(el("div",{style:"padding:10px;border-bottom:1px solid var(--b1)"},el("div",{style:"font-weight:600"},u.name),el("div",{class:"muted"},u.desc),el("button",{class:"btn sm",style:"margin-top:6px",onclick:()=>{S.util=u.id;renderStudioBody();}},"Mở")));});
-    if(!S.util){body.append(list);return;}
+    if(!S.util){D.utilities.forEach(u=>body.append(el("button",{class:"item",onclick:()=>{S.util=u.id;renderStudioBody();}},icon("apps"),el("div",{class:"nm"},u.name,el("small",{},u.desc)))));return;}
     const u=D.utilities.find(x=>x.id===S.util);
     const cfg={title:u.name,desc:u.desc,uploadLabel:"Ảnh đầu vào"};
-    if(u.id==="fnb_logo"){cfg.requireImage=false;cfg.prefix="Thiết kế logo cho thương hiệu F&B theo mô tả (tạo 4 phương án trong 1 ảnh lưới 2x2):";cfg.placeholder="Tên thương hiệu, phong cách, màu, slogan…";}
-    else if(u.id==="map3d"){cfg.prefix="Chuyển ảnh chụp Google Map này thành phối cảnh 3D trên không chân thực của khu vực.";}
-    else if(u.id==="insert"){cfg.second=true;cfg.secondLabel="Ảnh công trình cần chèn";cfg.prefix="Ghép công trình (ảnh 2) vào ảnh hiện trạng (ảnh 1) một cách chân thực, đúng tỷ lệ, ánh sáng và phối cảnh.";}
-    else if(u.id==="furnish"){cfg.second=true;cfg.secondLabel="Ảnh đồ nội thất";cfg.prefix="Ghép đồ nội thất (ảnh 2) vào phòng trống (ảnh 1) chân thực, đúng tỷ lệ và ánh sáng.";}
-    else if(u.id==="floorcolor"){cfg.prefix="Tô màu và thêm chất liệu cho bản vẽ mặt bằng đen trắng này theo phong cách mô tả, giữ đúng bố cục.";}
-    else if(u.id==="restyle"){cfg.prefix="Giữ nguyên bố cục phòng gốc, chỉ đổi phong cách nội thất thành:";}
-    else if(u.id==="mood"){cfg.prefix="Từ ảnh sketch này tạo một phiên bản render có mood ánh sáng theo mô tả (sáng/trưa/chiều/tối).";}
-    else if(u.id==="tour"){cfg.prefix="Từ ảnh render 3D này, tạo một khung nhìn mới như đang di chuyển camera trong không gian (pan/zoom/orbit) theo mô tả.";}
-    else if(u.id==="fnb_mockup"){cfg.second=true;cfg.secondLabel="Logo thương hiệu";cfg.prefix="In logo/nhận diện thương hiệu (ảnh 2) lên vật phẩm trong ảnh 1 (ly, túi, hộp, menu, đồng phục, biển hiệu) một cách chân thực.";}
-    const back=el("button",{class:"btn ghost sm",style:"margin-bottom:10px",onclick:()=>{S.util=null;renderStudioBody();}},"← Danh sách tiện ích");
-    grid2.append(back,toolImagePrompt(cfg));
-    makeGrid(grid2);
+    if(u.id==="fnb_logo"){cfg.requireImage=false;cfg.uploadLabel="Logo mẫu (tùy chọn)";cfg.aspect="1:1";cfg.prefix="Thiết kế logo cho thương hiệu F&B theo mô tả: 4 phương án khác nhau trên một ảnh lưới 2x2 nền trắng, vector sạch, chữ đúng chính tả.";cfg.placeholder="Tên thương hiệu, phong cách, màu, font, slogan…";}
+    else if(u.id==="map3d"){cfg.uploadLabel="Ảnh chụp màn hình Google Map";cfg.prefix="Chuyển ảnh chụp bản đồ vệ tinh này thành phối cảnh 3D nhìn từ trên không chân thực của đúng khu vực: giữ đường, lô đất, sông và vị trí công trình.";cfg.requirePrompt=false;cfg.defaultPrompt="";}
+    else if(u.id==="insert"){cfg.uploadLabel="Ảnh hiện trạng (khu đất)";cfg.second=true;cfg.secondLabel="Ảnh công trình cần chèn";cfg.prefix="Ghép công trình ở ảnh 2 vào khu đất ở ảnh 1 một cách chân thực, đúng tỷ lệ, phối cảnh, bóng đổ và ánh sáng của ảnh 1.";cfg.requirePrompt=false;cfg.defaultPrompt="";}
+    else if(u.id==="furnish"){cfg.uploadLabel="Ảnh phòng trống";cfg.second=true;cfg.secondLabel="Ảnh đồ nội thất";cfg.prefix="Đặt đồ nội thất ở ảnh 2 vào căn phòng ở ảnh 1 chân thực, đúng tỷ lệ, phối cảnh và ánh sáng.";cfg.requirePrompt=false;cfg.defaultPrompt="";}
+    else if(u.id==="floorcolor"){cfg.uploadLabel="Mặt bằng đen trắng";cfg.prefix="Tô màu và thêm chất liệu (sàn gỗ, gạch, cỏ, nội thất nhìn từ trên) cho bản vẽ mặt bằng này theo phong cách mô tả, giữ đúng nét vẽ và bố cục.";cfg.placeholder="Phong cách / tông màu (tùy chọn)…";cfg.requirePrompt=false;cfg.defaultPrompt="";}
+    else if(u.id==="restyle"){cfg.uploadLabel="Ảnh phòng hiện tại";cfg.presetsList=D.phongCachNoiThat;cfg.prefix="Giữ nguyên bố cục, kiến trúc phòng và góc máy, chỉ đổi phong cách nội thất thành:";}
+    else if(u.id==="mood"){cfg.uploadLabel="Ảnh sketch / render";cfg.aspect="1:1";cfg.prefix="Từ ảnh này tạo MỘT ảnh lưới 2x2 gồm 4 phiên bản render chân thực với 4 mood ánh sáng: sáng sớm, trưa nắng, chiều vàng, tối lên đèn; giữ nguyên công trình.";cfg.requirePrompt=false;cfg.defaultPrompt="";}
+    else if(u.id==="tour"){cfg.uploadLabel="Ảnh render 3D";cfg.presetsList=["Lùi camera ra xa, thấy toàn cảnh","Tiến lại gần lối vào chính","Xoay quanh sang góc 3/4 bên phải","Nhìn từ trên cao xuống (drone)","Hạ thấp camera, nhìn ngước lên"];cfg.prefix="Từ ảnh render này, tạo khung nhìn mới như đang di chuyển camera trong cùng không gian, giữ nguyên công trình và ánh sáng:";}
+    else if(u.id==="fnb_mockup"){cfg.uploadLabel="Logo / bộ nhận diện";cfg.presetsList=["Ly cà phê mang đi","Túi giấy","Hộp bánh","Menu để bàn","Đồng phục nhân viên","Biển hiệu mặt tiền"];cfg.prefix="In đúng logo, font và màu thương hiệu trong ảnh lên vật phẩm sau, ảnh chụp sản phẩm chân thực:";}
+    body.append(el("button",{class:"backlink",onclick:()=>{S.util=null;renderStudioBody();}},icon("back"),"Danh sách tiện ích"));
+    add(toolImagePrompt(cfg));
   }
 }
 
-/* ---------- key modal ---------- */
+/* ---------- khóa API ---------- */
 function openKeyModal(){
-  const input=el("input",{type:"text",placeholder:"Dán khóa Gemini API (AIza…)",value:store.key});
-  const box=el("div",{class:"box"},
-    el("h3",{},"Khóa API Gemini"),
-    el("div",{class:"muted",style:"margin-bottom:10px"},"App này gọi thẳng Google bằng khóa cá nhân của mr Hiệp — không qua máy chủ trung gian nào. Khóa chỉ lưu trên trình duyệt này."),
-    el("label",{class:"fld"},"Khóa API"),input,
-    el("div",{class:"note"},"Tạo khóa tại aistudio.google.com/apikey. Model Nano Banana Pro cần tài khoản API có bật tính phí (Google không cho dùng quota Flow qua API)."),
-    el("div",{class:"row",style:"margin-top:14px"},
-      el("button",{class:"btn ghost",onclick:()=>modal.remove()},"Đóng"),
-      el("button",{class:"btn",onclick:()=>{store.key=input.value;modal.remove();toast(store.key?"Đã lưu khóa API.":"Đã xoá khóa.");}},"Lưu")
-    )
-  );
-  const modal=el("div",{class:"modal",onclick:e=>{if(e.target===modal)modal.remove();}},box);
-  document.body.append(modal);
+  const input=el("input",{type:"text",placeholder:"Dán khóa Gemini API (AIza…)",value:store.key,autocomplete:"off"});
+  const modal=el("div",{class:"modal",onclick:e=>{if(e.target===modal)modal.remove();}},
+    el("div",{class:"dlg"},
+      el("h3",{},"Khóa API Gemini"),
+      el("div",{class:"muted"},"App gọi thẳng Google bằng khóa của anh — không qua máy chủ trung gian. Khóa chỉ lưu trên trình duyệt này."),
+      el("label",{class:"fld"},"Khóa API"),input,
+      el("div",{class:"note"},"Tạo khóa tại aistudio.google.com/apikey. Model Nano Banana Pro cần tài khoản API có bật tính phí."),
+      el("div",{class:"acts"},
+        el("button",{class:"btn",onclick:()=>modal.remove()},"Đóng"),
+        el("button",{class:"btn primary",onclick:()=>{store.key=input.value;modal.remove();refreshKey();toast(store.key?"Đã lưu khóa API.":"Đã xoá khóa.");}},"Lưu")
+      )));
+  document.body.append(modal);setTimeout(()=>input.focus(),50);
 }
+function refreshKey(){const k=$("#keystate");if(!k)return;k.classList.toggle("ok",!!store.key);k.querySelector("span").textContent=store.key?"Đã có khóa":"Chưa có khóa";}
 
-/* ---------- theme / lang ---------- */
-const THEMES=[["dark","#111827"],["light","#e2e8f0"],["beach","#06b6d4"],["orange","#ea580c"],["green","#10b981"],["christmas","#dc2626"],["tet","#eab308"]];
-function applyTheme(t){document.body.className="theme-"+t;store.theme=t;}
+/* ---------- giao diện sáng / tối ---------- */
+function applyTheme(t){if(t!=="dark")t="light";document.documentElement.dataset.theme=t;store.theme=t;const b=$("#themebtn");if(b){b.innerHTML="";b.append(icon(t==="dark"?"sun":"moon"));}}
 
-/* ---------- top-level render ---------- */
-function renderLanding(){
-  const app=$("#app");app.innerHTML="";
-  const themes=el("div",{class:"themes"});
-  THEMES.forEach(([id,c])=>themes.append(el("button",{class:"swatch"+(store.theme===id?" on":""),style:`background:${c}`,title:id,onclick:()=>{applyTheme(id);renderLanding();}})));
-  app.append(el("div",{class:"landing fade"},
-    el("h1",{class:"mont"},"KOH",el("span",{class:"ray"}," RAY")),
-    el("div",{class:"tag"},"Studio render kiến trúc bằng AI"),
-    el("button",{class:"enter",onclick:()=>{S.entered=true;renderStudio();}},"Vào App ",el("span",{style:"font-size:1.4em"},"›")),
-    themes
-  ));
-}
+/* ---------- khung chính ---------- */
+const LOGO='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19d6ac"/><stop offset="1" stop-color="#0a8f72"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><path d="M14 48L30 22l8 12 4-6 8 20z" fill="#fff"/><circle cx="45" cy="17" r="5" fill="#fff"/><g stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"><path d="M45 6v3M45 25v3M34 17h3M53 17h3M37.2 9.2l2 2M50.8 22.8l2 2M37.2 24.8l2-2M50.8 11.2l2-2"/></g></svg>');
 function renderStudio(){
   const app=$("#app");app.innerHTML="";
-  const modes=[["render","Render"],["improve","Cải Thiện"],["redesign","Redesign"],["detect","Dò Prompt"],["upscale","Upscale"],["sync","Đồng Bộ"],["edit","Chỉnh sửa"],["light","Ánh Sáng"],["diagram","Diagram"],["utilities","Tiện Ích"]];
-  const nav=el("nav",{class:"mode"});
-  modes.forEach(([id,l])=>nav.append(el("button",{class:(S.mode===id?"on":""),onclick:()=>{S.mode=id;S.sub2=0;S.util=null;if(id==="render"&&!["exterior","interior","fnb","vr360","floorplan","masterplan"].includes(S.sub))S.sub="exterior";renderStudio();}},l)));
-  const header=el("header",{class:"top"},
-    el("div",{class:"hl"},
-      el("button",{class:"iconbtn",title:"Về trang bìa",onclick:()=>{S.entered=false;renderLanding();}},"‹"),
-      el("button",{class:"iconbtn",title:"Đổi ngôn ngữ (hiện tại: VI)",onclick:()=>toast("Bản này ưu tiên tiếng Việt.")},store.lang.toUpperCase())
-    ),
-    el("div",{class:"brand"},el("h1",{class:"mont"},"KOH",el("span",{class:"ray"}," RAY"),el("span",{}," STUDIO")),el("div",{class:"sub"},"Render kiến trúc bằng AI")),
-    el("div",{class:"hr"},
-      el("span",{class:"pill"},store.key?"● Đã có khóa":"○ Chưa có khóa"),
-      el("button",{class:"btn ghost sm",onclick:openKeyModal},"Khóa API"),
-      themeMenuBtn()
-    )
+  const tools=el("nav",{class:"tools"});
+  MODES.forEach(m=>{const b=el("button",{"data-m":m.id,onclick:()=>{S.mode=m.id;S.sub2=0;S.util=null;S.sub3=null;showEmpty();renderStudioBody();}},icon(m.icon),el("b",{},m.label));tools.append(b);});
+  const top=el("header",{class:"top"},
+    el("div",{class:"brand"},el("img",{class:"logo",src:LOGO,alt:""}),el("div",{},el("h1",{},"KOH RAY"),el("p",{},"Studio render kiến trúc bằng AI"))),
+    el("div",{class:"top-actions"},
+      el("button",{class:"keystate",id:"keystate",title:"Khóa API Gemini",onclick:openKeyModal},el("i",{}),el("span",{},"")),
+      el("button",{class:"iconbtn keybtn",title:"Khóa API",onclick:openKeyModal},icon("key")),
+      el("button",{class:"iconbtn",id:"themebtn",title:"Sáng / tối",onclick:()=>applyTheme(store.theme==="dark"?"light":"dark")}),
+      el("button",{class:"btn primary",id:"gobtn",title:"Tạo ảnh với tùy chọn đang chọn",onclick:()=>{const b=$("#body .btn.primary.wide");if(!b){toast("Chọn một tiện ích trong danh sách trước.");return;}b.scrollIntoView({block:"center",behavior:"smooth"});b.click();}},icon("improve"),el("span",{},"Tạo ảnh"))
+    ));
+  const stage=el("section",{class:"stage",id:"stage"});
+  const work=el("main",{class:"work"},
+    tools,
+    el("div",{class:"stage-col"},stage,el("div",{class:"histbar"},el("div",{class:"sec"},"Lịch sử"),el("div",{class:"hist",id:"hist"}))),
+    el("aside",{class:"panel"},el("div",{class:"phead"},el("h2",{id:"ptitle"}),el("p",{id:"pdesc"})),el("div",{class:"tabs",id:"subtabs"}),el("div",{class:"tabbody",id:"body"}))
   );
-  const wrap=el("div",{class:"wrap fade"},header,nav,el("nav",{class:"sub",id:"subnav"}),el("div",{id:"body"}));
-  app.append(wrap);
-  renderStudioBody();
-}
-function themeMenuBtn(){
-  const btn=el("button",{class:"btn ghost sm",onclick:()=>{const i=THEMES.findIndex(t=>t[0]===store.theme);const next=THEMES[(i+1)%THEMES.length][0];applyTheme(next);toast("Chủ đề: "+next);}},"Chủ đề");
-  return btn;
+  app.append(top,work);
+  applyTheme(store.theme);refreshKey();showEmpty();renderHistory();renderStudioBody();
 }
 
-/* ---------- boot ---------- */
-applyTheme(store.theme);
-renderLanding();
-if(!store.key){/* first-run hint */ setTimeout(()=>toast("Mẹo: bấm 'Vào App' → 'Khóa API' để dán khóa Gemini trước khi render."),800);}
+/* ---------- khởi động ---------- */
+renderStudio();
+if(!store.key)setTimeout(()=>toast("Bấm “Chưa có khóa” ở góc trên để dán khóa Gemini trước khi render."),900);
 })();
