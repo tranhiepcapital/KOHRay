@@ -102,7 +102,8 @@ function extractText(j){
   cs.forEach(c=>((c.content&&c.content.parts)||[]).forEach(p=>{if(typeof p.text==="string")t+=p.text;}));
   return t.trim();
 }
-function isRetryable(e){const s=((e&&e.message)||"").toLowerCase();return s.includes("429")||s.includes("resource_exhausted")||s.includes("quota")||s.includes("rate")||s.includes("overload")||s.includes("unavailable")||s.includes("503")||s.includes("500");}
+function isNoQuota(e){const s=((e&&e.message)||"").toLowerCase();return s.includes("limit: 0")||s.includes("freetier")&&s.includes("quota");}
+function isRetryable(e){if(isNoQuota(e))return false;const s=((e&&e.message)||"").toLowerCase();return s.includes("429")||s.includes("resource_exhausted")||s.includes("quota")||s.includes("rate")||s.includes("overload")||s.includes("unavailable")||s.includes("503")||s.includes("500");}
 function isModelGone(e){const s=((e&&e.message)||"").toLowerCase();return s.includes("not_found")||s.includes("404")||s.includes("not found")||s.includes("no longer")||s.includes("deprecat")||s.includes("permission_denied")||s.includes("403")||s.includes("invalid_argument")||s.includes("400");}
 
 async function generateImages({parts,modelId="pro",aspect=null,resolution="2K"}){
@@ -116,7 +117,7 @@ async function generateImages({parts,modelId="pro",aspect=null,resolution="2K"})
       try{const j=await callModel(model,parts,cfg);const imgs=extractImages(j);
         if(imgs.length)return imgs;
         lastErr=new Error("Mô hình không trả về ảnh. Thử lại hoặc đổi prompt/model.");retryable=true;
-      }catch(e){lastErr=e;if(isModelGone(e))continue;if(isRetryable(e)){retryable=true;}else throw e;}
+      }catch(e){lastErr=e;if(isModelGone(e)||isNoQuota(e))continue;if(isRetryable(e)){retryable=true;}else throw e;}
     }
     if(!retryable||attempt>=3)break;
     await new Promise(r=>setTimeout(r,delays[Math.min(attempt,2)]*1000));
@@ -186,6 +187,7 @@ function showError(e){const s=stageEl();s.innerHTML="";const msg=friendlyError(e
 function friendlyError(e){const m=((e&&e.message)||String(e)).toLowerCase();
   if(m==="no_key"||m.includes("no_key"))return "Chưa có khóa API. Bấm nút Khóa API ở góc trên để dán khóa Gemini của mr Hiệp.";
   if(m.includes("api key not valid")||m.includes("api_key_invalid")||m.includes("invalid")&&m.includes("key")||m.includes("unauthenticated")||m.includes("401"))return "Khóa API không hợp lệ hoặc đã hết hạn. Tạo khóa mới tại aistudio.google.com/apikey rồi cập nhật.";
+  if(m.includes("limit: 0"))return "Khóa API đang ở hạng miễn phí: Google không cấp lượt tạo ảnh nào cho hạng này (hạn mức 0). Vào aistudio.google.com/api-keys → Set up billing cho dự án của khóa, rồi thử lại. Dò prompt vẫn dùng miễn phí được.";
   if(m.includes("429")||m.includes("quota")||m.includes("resource_exhausted"))return "Đã chạm giới hạn theo ngày/phút của Google. Vui lòng đợi hoặc đổi sang model nhẹ hơn.";
   if(m.includes("permission")||m.includes("403"))return "Khóa không có quyền dùng model này. Model Nano Banana Pro cần tài khoản API có bật tính phí.";
   if(m.includes("failed to fetch")||m.includes("networkerror"))return "Không kết nối được tới Google. Kiểm tra mạng.";
