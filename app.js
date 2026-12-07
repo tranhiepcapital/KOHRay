@@ -108,7 +108,7 @@ function isModelGone(e){const s=((e&&e.message)||"").toLowerCase();return s.incl
 async function generateImages({parts,modelId="pro",aspect=null,resolution="2K"}){
   const m=D.models.find(x=>x.id===modelId)||D.models[0];
   const cfg={responseModalities:["IMAGE"]};
-  const ar=aspectRatio(aspect);const ic={imageSize:imgSize(resolution)};if(ar)ic.aspectRatio=ar;cfg.imageConfig=ic;
+  const ar=aspectRatio(aspect);const ic={imageSize:modelId==="lite"?"1K":imgSize(resolution)};if(ar)ic.aspectRatio=ar;cfg.imageConfig=ic;
   let lastErr;const delays=[15,30,45];
   for(let attempt=0;attempt<=3;attempt++){
     let retryable=false;
